@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Safir</title>
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon-192.png">
+<meta name="theme-color" content="#07102B">
+<link href="https://fonts.googleapis.com/css2?family=Italiana&family=Manrope:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#07102B;--bg2:#0F1F52;--ink:#F3EEDF;--soft:#9FA9C9;--gold:#D8BC7A}
+*{box-sizing:border-box;margin:0}
+html,body{height:100%}
+body{background:radial-gradient(120% 80% at 50% 0%,var(--bg2),var(--bg));color:var(--ink);font:15px/1.5 Manrope,sans-serif;user-select:none;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+.app{height:100%;max-width:440px;margin:0 auto;display:flex;flex-direction:column;align-items:center;padding:16px 22px}
+.top{width:100%;display:flex;justify-content:space-between;align-items:center}
+.brand{font-family:Italiana,serif;font-size:26px;color:var(--gold)}
+.add{border:1px solid var(--gold);color:var(--gold);padding:6px 14px;border-radius:30px}
+.disc{margin:20px 0;width:min(58vw,240px);aspect-ratio:1;border-radius:50%;position:relative;flex:none;background:repeating-radial-gradient(circle,#0a0f22 0 2px,#161d3a 2px 4px);box-shadow:0 0 0 1px var(--gold),0 30px 60px #0008;animation:spin 6s linear infinite paused}
+.disc.on{animation-play-state:running}
+.disc::before{content:"S";position:absolute;inset:32%;border-radius:50%;background:var(--gold);display:grid;place-items:center;font-family:Italiana,serif;color:#07102B;font-size:28px}
+@keyframes spin{to{rotate:360deg}}
+h1{font-family:Italiana,serif;font-weight:400;font-size:28px;text-align:center;line-height:1.15;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.bar{width:100%;height:4px;background:#ffffff22;border-radius:3px;margin-top:14px}
+.bar i{display:block;height:100%;width:0;background:var(--gold)}
+.time{width:100%;display:flex;justify-content:space-between;color:var(--soft);font-size:12px;margin:6px 0 10px}
+.ctrl{display:flex;align-items:center;gap:34px;margin-bottom:14px}
+.ctrl svg{width:28px;height:28px;fill:currentColor}
+.play{width:72px;height:72px;border-radius:50%;border:1px solid var(--gold);color:var(--gold);display:grid;place-items:center}
+.list{width:100%;flex:1;overflow:auto}
+.list button{display:block;width:100%;text-align:left;padding:10px 4px;border-bottom:1px solid #ffffff14;color:var(--soft);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.list button.cur{color:var(--gold)}
+.empty{color:var(--soft);text-align:center;padding:20px}
+.app{padding-bottom:70px}
+.view{display:none;width:100%;flex:1;flex-direction:column;align-items:center;min-height:0}.view.on{display:flex}
+.tabs{position:fixed;left:0;right:0;bottom:0;display:flex;background:#050b20ee;border-top:1px solid #ffffff18;padding-bottom:env(safe-area-inset-bottom)}
+.tabs button{flex:1;padding:10px 0;font-size:12px;color:var(--soft)}.tabs button.on{color:var(--gold)}
+.tabs svg{display:block;margin:0 auto 2px;width:22px;height:22px;fill:currentColor}
+.row{display:flex;align-items:center;border-bottom:1px solid #ffffff14}.row .s{flex:1;min-width:0;border:0}
+.row .ic{width:40px;height:40px;color:var(--soft);font-size:18px}.row .ic.f{color:var(--gold)}
+h2{font-family:Italiana,serif;font-weight:400;font-size:26px;width:100%;margin:6px 0 8px}
+.mode{border:1px solid #ffffff30;border-radius:30px;padding:5px 14px;color:var(--gold);font-size:13px}
+.new{color:var(--gold);padding:8px 0;align-self:flex-start}
+.sheet{position:fixed;left:0;right:0;bottom:0;background:var(--bg2);border-radius:18px 18px 0 0;padding:18px 22px calc(18px + env(safe-area-inset-bottom));transform:translateY(100%);transition:transform .25s;z-index:9}.sheet.on{transform:none}
+.sheet button{display:block;width:100%;text-align:left;padding:12px 0;border-bottom:1px solid #ffffff14}
+.ripple{position:fixed;border:1px solid var(--gold);border-radius:50%;pointer-events:none;width:20px;height:20px;margin:-10px 0 0 -10px;animation:rip .8s ease-out forwards}
+@keyframes rip{to{transform:scale(9);opacity:0}}
+.press{animation:press .25s}@keyframes press{50%{transform:scale(.9)}}
+</style>
+</head>
+<body>
+<div class="app">
+<div class="top"><span class="brand">Safir</span><span><label class="add">+ Folder<input id="f2" type="file" webkitdirectory multiple hidden></label> <label class="add">+ Lagu<input id="f" type="file" accept="audio/*" multiple hidden></label></span></div>
+<section class="view on" id="v0">
+<div class="disc" id="disc"></div>
+<h1 id="title">Belum ada lagu</h1>
+<div class="bar"><i id="prog"></i></div>
+<div class="time"><span id="cur">0:00</span><span id="dur">0:00</span></div>
+<div class="ctrl">
+<button id="prev" aria-label="Sebelumnya"><svg viewBox="0 0 24 24"><path d="M6 5h2v14H6zM20 5v14L9 12z"/></svg></button>
+<button class="play" id="play" aria-label="Putar"><svg viewBox="0 0 24 24" width="30" height="30" fill="currentColor" id="ic"><path d="M8 5v14l11-7z"/></svg></button>
+<button id="next" aria-label="Berikutnya"><svg viewBox="0 0 24 24"><path d="M16 5h2v14h-2zM4 5v14l11-7z"/></svg></button>
+</div>
+<button class="mode" id="mode">↻ Berurutan</button>
+</section>
+<section class="view" id="v1"><h2>Musik saya</h2><div class="list" id="l1"></div></section>
+<section class="view" id="v2"><h2 id="ph">Playlist</h2><button class="new" id="newpl">+ Buat playlist</button><div class="list" id="l2"></div></section>
+<section class="view" id="v3"><h2>Favorit</h2><div class="list" id="l3"></div></section>
+</div>
+<nav class="tabs">
+<button data-t="0" class="on"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/></svg>Putar</button>
+<button data-t="1"><svg viewBox="0 0 24 24"><path d="M9 3v11a3 3 0 1 0 2 3V7h6V3z"/></svg>Musik saya</button>
+<button data-t="2"><svg viewBox="0 0 24 24"><path d="M3 6h12v2H3zm0 5h12v2H3zm0 5h8v2H3zm14-2v-8h4v2h-2v8a2 2 0 1 1-2-2z"/></svg>Playlist</button>
+<button data-t="3"><svg viewBox="0 0 24 24"><path d="M12 21 4 13a5 5 0 0 1 8-6 5 5 0 0 1 8 6z"/></svg>Favorit</button>
+</nav>
+<div class="sheet" id="sheet"></div>
+<script>
+const $=i=>document.getElementById(i),fmt=s=>(s/60|0)+":"+String(s%60|0).padStart(2,"0"),au=new Audio();
+let songs=[],queue=[],i=0,db,openPl=null,mode=0;
+const M=["↻ Berurutan","🔂 Ulang satu","🔀 Acak"];
+let fav=JSON.parse(localStorage.getItem("fav")||"[]"),pl=JSON.parse(localStorage.getItem("pl")||"{}");
+const keep=()=>{localStorage.setItem("fav",JSON.stringify(fav));localStorage.setItem("pl",JSON.stringify(pl))};
+const open=indexedDB.open("safir",1);
+open.onupgradeneeded=()=>open.result.createObjectStore("s",{keyPath:"name"});
+const reload=cb=>db.transaction("s").objectStore("s").getAll().onsuccess=e=>{songs=e.target.result;list();cb&&cb()};
+open.onsuccess=()=>{db=open.result;reload()};
+const by=n=>songs.find(s=>s.name==n),cur=()=>queue[i];
+function rows(names,el,ctx,extra=""){el.innerHTML=names.length?names.map(n=>`<div class="row"><button class="s ${cur()&&cur().name==n?"cur":""}" data-p="${ctx}" data-n="${n}">${n}</button><button class="ic ${fav.includes(n)?"f":""}" data-fav="${n}" aria-label="Favorit">♥</button><button class="ic" data-add="${n}" aria-label="Tambah ke playlist">＋</button>${extra&&`<button class="ic" data-rm="${n}" aria-label="Hapus dari playlist">✕</button>`}</div>`).join(""):`<p class="empty">Belum ada lagu di sini.</p>`}
+function list(){const all=songs.map(s=>s.name);
+rows(all,$("l1"),"all");rows(fav.filter(by),$("l3"),"fav");
+if(openPl!=null){$("ph").textContent="‹ "+openPl;$("newpl").hidden=true;rows((pl[openPl]||[]).filter(by),$("l2"),"pl",1)}
+else{$("ph").textContent="Playlist";$("newpl").hidden=false;const k=Object.keys(pl);$("l2").innerHTML=k.length?k.map(p=>`<div class="row"><button class="s" data-open="${p}">${p} <small>(${pl[p].length} lagu)</small></button><button class="ic" data-del="${p}" aria-label="Hapus playlist">✕</button></div>`).join(""):`<p class="empty">Belum ada playlist. Ketuk "+ Buat playlist".</p>`}}
+function ctxList(c){return c=="fav"?fav.filter(by):c=="pl"?(pl[openPl]||[]).filter(by):songs.map(s=>s.name)}
+function play(k){if(!queue.length)return;i=(k+queue.length)%queue.length;const s=cur();if(au.src)URL.revokeObjectURL(au.src);au.src=URL.createObjectURL(s.file);$("title").textContent=s.name;list();au.play();
+if("mediaSession"in navigator){navigator.mediaSession.metadata=new MediaMetadata({title:s.name,artist:"Safir"});navigator.mediaSession.setActionHandler("nexttrack",()=>step(1));navigator.mediaSession.setActionHandler("previoustrack",()=>step(-1))}}
+function step(d){if(mode==2&&queue.length>1){let r;do r=Math.random()*queue.length|0;while(r==i);play(r)}else play(i+d)}
+function start(names,n){queue=names.map(by);play(names.indexOf(n));tab(0)}
+function tab(t){document.querySelectorAll(".view").forEach((v,k)=>v.classList.toggle("on",k==t));document.querySelectorAll(".tabs button").forEach((b,k)=>b.classList.toggle("on",k==t))}
+function sheet(n){const k=Object.keys(pl);$("sheet").innerHTML=`<h2>Tambah ke playlist</h2>`+(k.length?k.map(p=>`<button data-to="${p}" data-n="${n}">${p}</button>`).join(""):`<p class="empty">Buat playlist dulu di tab Playlist.</p>`)+`<button data-close="1">Batal</button>`;$("sheet").classList.add("on")}
+$("f").onchange=$("f2").onchange=e=>{const fs=[...e.target.files].filter(f=>f.type.startsWith("audio/")||/\.(mp3|m4a|aac|wav|ogg|flac|opus)$/i.test(f.name));if(!fs.length){alert("Tidak ada file musik yang ditemukan di pilihan ini.");return}const t=db.transaction("s","readwrite"),st=t.objectStore("s");fs.forEach(f=>st.put({name:f.name.replace(/\.[^.]+$/,""),file:f}));t.oncomplete=()=>reload(()=>{if(!au.src)start(songs.map(s=>s.name),songs[0].name)})};
+$("mode").onclick=()=>{mode=(mode+1)%3;$("mode").textContent=M[mode];au.loop=mode==1};
+$("newpl").onclick=()=>{const n=prompt("Nama playlist baru:");if(n&&n.trim()&&!pl[n.trim()]){pl[n.trim()]=[];keep();list()}};
+document.addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;const d=b.dataset;
+if(d.t)tab(+d.t);
+if(d.p)start(ctxList(d.p),d.n);
+if(d.fav){fav.includes(d.fav)?fav.splice(fav.indexOf(d.fav),1):fav.push(d.fav);keep();list()}
+if(d.add)sheet(d.add);
+if(d.to){if(!pl[d.to].includes(d.n))pl[d.to].push(d.n);keep();list();$("sheet").classList.remove("on")}
+if(d.close)$("sheet").classList.remove("on");
+if(d.open){openPl=d.open;list()}
+if(d.del&&confirm("Hapus playlist "+d.del+"?")){delete pl[d.del];keep();list()}
+if(d.rm){pl[openPl]=pl[openPl].filter(x=>x!=d.rm);keep();list()}
+if(b.id=="ph"){}});
+$("ph").onclick=()=>{if(openPl!=null){openPl=null;list()}};
+$("play").onclick=()=>{if(!au.src){if(songs.length)start(songs.map(s=>s.name),songs[0].name);return}au.paused?au.play():au.pause()};
+$("next").onclick=()=>step(1);$("prev").onclick=()=>step(-1);$("disc").onclick=()=>$("play").click();
+au.onended=()=>step(1);
+au.onplay=au.onpause=()=>{const p=!au.paused;$("disc").classList.toggle("on",p);$("ic").innerHTML=p?'<path d="M7 5h4v14H7zM13 5h4v14h-4z"/>':'<path d="M8 5v14l11-7z"/>'};
+au.ontimeupdate=()=>{$("cur").textContent=fmt(au.currentTime);$("dur").textContent=fmt(au.duration||0);$("prog").style.width=(au.duration?au.currentTime/au.duration*100:0)+"%"};
+document.addEventListener("pointerdown",e=>{const r=document.createElement("span");r.className="ripple";r.style.left=e.clientX+"px";r.style.top=e.clientY+"px";document.body.appendChild(r);setTimeout(()=>r.remove(),800);
+const b=e.target.closest("button,.disc");if(b){b.classList.remove("press");void b.offsetWidth;b.classList.add("press")}
+});
+if("serviceWorker"in navigator)navigator.serviceWorker.register("sw.js");
+</script>
+</body>
+</html>
